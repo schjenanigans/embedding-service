@@ -1,13 +1,24 @@
-"""Request and response bodies of the public API. See docs/decisions/0001."""
+"""Request and response bodies of the public API. See docs/decisions/0001 and 0003."""
 
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import AfterValidator, BaseModel, Field, field_validator
 
 from embedding_service.registry import MODELS, InputType
 
 # The registry's model names. An unknown name is rejected with a 422 that lists them.
 ModelName = Literal[tuple(MODELS)]
+
+# Request limits. See docs/decisions/0003. Placeholders until the benchmark sets them.
+MAX_TEXTS = 256
+MAX_CHARACTERS = 1_000_000
+MAX_TOKENS = 16_384
+
+
+def _not_blank(text: str) -> str:
+    if not text.strip():
+        raise ValueError("text is empty or only whitespace")
+    return text
 
 
 class EmbedRequest(BaseModel):
@@ -15,11 +26,33 @@ class EmbedRequest(BaseModel):
     input_type: InputType = Field(
         description="`query` for search queries, `document` for texts stored in an index."
     )
-    texts: list[str] = Field(description="The texts to embed.")
+    texts: list[Annotated[str, AfterValidator(_not_blank)]] = Field(
+        min_length=1,
+        max_length=MAX_TEXTS,
+        description="The texts to embed. The service adds the model's input prefix (if any), "
+        "so a text that already starts with one returns `422`.",
+    )
+    truncate: bool = Field(
+        default=False,
+        description="Determines whether texts over the model's token limit are truncated. "
+        "`false` returns `422`; `true` cuts the text to the limit and embeds it.",
+    )
+
+    @field_validator("texts")
+    @classmethod
+    def _limit_total_characters(cls, texts: list[str]) -> list[str]:
+        total = sum(len(text) for text in texts)
+        if total > MAX_CHARACTERS:
+            raise ValueError(
+                f"texts are {total} characters in total; the limit is {MAX_CHARACTERS} per request"
+            )
+        return texts
 
 
 class Usage(BaseModel):
-    total_tokens: int = Field(description="Tokens processed, including the model's prefix.")
+    total_tokens: int = Field(
+        description="Tokens embedded, including the model's prefix, after any truncation."
+    )
 
 
 class EmbedResponse(BaseModel):

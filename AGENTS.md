@@ -11,7 +11,8 @@ Read the relevant record before changing behaviour.
 ## Invariants: never break these
 
 1. **Anything that changes what a vector means is stated explicitly by the caller.**
-   `model` and `input_type` are required. No defaults that silently alter embeddings.
+   `model` and `input_type` are required. No defaults that silently alter embeddings:
+   never cut, strip or rewrite a text unless the caller asked for it (`truncate`).
 2. **Model-specific knowledge lives only in the model registry**: prefixes, pinned
    revision, limits. No model-specific strings anywhere else in the code.
 3. **Never log request texts or the vectors returned.** Log counts, lengths, timings and IDs.

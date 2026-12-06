@@ -10,7 +10,10 @@ from embedding_service.main import create_app
 
 
 class FakeModel:
-    """Embeds queries as [1, 0] and documents as [0, 1], and counts one token per word."""
+    """Embeds queries as [1, 0] and documents as [0, 1], counts one token per word,
+    and takes at most 8 tokens per text."""
+
+    max_seq_length = 8
 
     def encode_query(self, texts: list[str]) -> np.ndarray:
         return np.array([[1.0, 0.0]] * len(texts))
@@ -18,7 +21,7 @@ class FakeModel:
     def encode_document(self, texts: list[str]) -> np.ndarray:
         return np.array([[0.0, 1.0]] * len(texts))
 
-    def tokenizer(self, texts: list[str]) -> dict:
+    def tokenizer(self, texts: list[str], **kwargs) -> dict:
         return {"input_ids": [text.split() for text in texts]}
 
 

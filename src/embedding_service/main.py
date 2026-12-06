@@ -9,6 +9,7 @@ from fastapi import FastAPI, Request
 from embedding_service.loading import load_models
 from embedding_service.registry import MODELS
 from embedding_service.schemas import EmbedRequest, EmbedResponse, Usage
+from embedding_service.validation import check_texts, count_tokens
 
 
 def create_app(load: Callable[[], dict] = load_models) -> FastAPI:
@@ -35,16 +36,17 @@ def create_app(load: Callable[[], dict] = load_models) -> FastAPI:
     def embed(body: EmbedRequest, request: Request) -> EmbedResponse:
         """Embed texts. `input_type` selects the prefix the model was trained with."""
         model = request.app.state.models[body.model]
+        spec = MODELS[body.model]
+        token_counts = count_tokens(model, spec.prompts[body.input_type], body.texts)
+        check_texts(body, spec, token_counts, model.max_seq_length)
+
         encode = model.encode_query if body.input_type == "query" else model.encode_document
         vectors = encode(body.texts)
-
-        prefix = MODELS[body.model].prompts[body.input_type]
-        token_ids = model.tokenizer([prefix + text for text in body.texts])["input_ids"]
 
         return EmbedResponse(
             model=body.model,
             embeddings=vectors.tolist(),
-            usage=Usage(total_tokens=sum(len(ids) for ids in token_ids)),
+            usage=Usage(total_tokens=sum(min(n, model.max_seq_length) for n in token_counts)),
         )
 
     return app

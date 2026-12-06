@@ -45,3 +45,4 @@ libraries (about 5.5 GB).
 |---|---|
 | [0001](docs/decisions/0001-api-contract.md) | API contract: the caller states `model` and `input_type` explicitly |
 | [0002](docs/decisions/0002-model-loading.md) | Load models at startup, before the port opens; one `/health` endpoint |
+| [0003](docs/decisions/0003-input-validation.md) | Input validation: reject what the model can't embed as sent; `truncate` is opt-in |

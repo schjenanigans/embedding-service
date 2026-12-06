@@ -50,8 +50,8 @@ Principle: **anything that changes what a vector means must be stated explicitly
   two roles (LangChain's `embed_documents()` / `embed_query()`), so a client adapter
   maps onto them directly.
 - Not a drop-in replacement for OpenAI clients.
-- Open: text that already starts with a prefix (e.g. `query: …` sent with
-  `input_type: "query"`) would get it twice. To be settled with input validation.
+- Text that already starts with a prefix (e.g. `query: …` sent with
+  `input_type: "query"`) would get it twice. Settled in 0003: such texts are rejected.
 
 ## References
 
