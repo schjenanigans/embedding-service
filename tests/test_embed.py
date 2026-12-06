@@ -1,7 +1,10 @@
 """Tests for POST /v1/embed, against the fake model in conftest.py."""
 
+import numpy as np
 import pytest
 from fastapi.testclient import TestClient
+
+from embedding_service.main import create_app
 
 REQUEST = {
     "model": "multilingual-e5-large",
@@ -49,3 +52,16 @@ def test_model_and_input_type_are_required(client: TestClient, field: str) -> No
     response = client.post("/v1/embed", json=body)
 
     assert response.status_code == 422
+
+
+@pytest.mark.parametrize("vector", [[float("nan"), 0.0], [0.5, 0.0]], ids=["nan", "not-unit"])
+def test_broken_vectors_are_a_500(model, vector: list[float]) -> None:
+    """A vector that is not finite or not unit length is never returned."""
+    model.encode_query = lambda texts: np.array([vector] * len(texts))
+    app = create_app(load=lambda: {"multilingual-e5-large": model})
+
+    with TestClient(app, raise_server_exceptions=False) as client:
+        response = client.post("/v1/embed", json=REQUEST)
+
+    assert response.status_code == 500
+    assert "embeddings" not in response.json()

@@ -1,9 +1,16 @@
-"""Validation checks that need the model's tokenizer."""
+"""Checks on the texts going into the model and the vectors coming out."""
 
+import numpy as np
 from fastapi.exceptions import RequestValidationError
 
 from embedding_service.registry import ModelSpec
 from embedding_service.schemas import MAX_TOKENS, EmbedRequest
+
+UNIT_LENGTH_TOLERANCE = 0.01
+
+
+class InvalidVectors(Exception):
+    """The model returned vectors that are not finite or not unit length."""
 
 
 def count_tokens(model, prefix: str, texts: list[str]) -> list[int]:
@@ -42,6 +49,14 @@ def check_texts(
 
     if errors:
         raise RequestValidationError(errors)
+
+
+def check_vectors(vectors: np.ndarray) -> None:
+    """Raise InvalidVectors unless every vector is finite and unit length."""
+    vectors = vectors.astype(np.float32)
+    lengths = np.linalg.norm(vectors, axis=1)
+    if not np.isfinite(vectors).all() or not np.allclose(lengths, 1.0, atol=UNIT_LENGTH_TOLERANCE):
+        raise InvalidVectors
 
 
 def _error(location: tuple, error_type: str, message: str) -> dict:

@@ -65,7 +65,10 @@ class EmbedResponse(BaseModel):
     """The embeddings, and the model that produced them."""
 
     model: ModelName = Field(description="The model that produced the embeddings.")
-    embeddings: list[list[float]] = Field(description="One vector per text, in input order.")
+    embeddings: list[list[float]] = Field(
+        description="One unit-length vector per text, in input order. "
+        "The dot product of two vectors is their cosine similarity."
+    )
     usage: Usage
 
 

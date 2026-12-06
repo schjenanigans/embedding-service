@@ -7,6 +7,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
+from embedding_service.load_shedding import RETRY_AFTER_SECONDS, ServiceBusy
 from embedding_service.schemas import FieldError, Problem, ValidationProblem
 
 
@@ -14,6 +15,7 @@ def add_error_handlers(app: FastAPI) -> None:
     """Return every error as problem details, without echoing the request."""
     app.add_exception_handler(RequestValidationError, _validation_error)
     app.add_exception_handler(HTTPException, _http_error)
+    app.add_exception_handler(ServiceBusy, _service_busy)
     app.add_exception_handler(Exception, _internal_error)
 
 
@@ -47,7 +49,7 @@ async def _validation_error(request: Request, exc: RequestValidationError) -> JS
     problem = ValidationProblem(
         title=HTTPStatus(422).phrase,
         status=422,
-        detail="The request is invalid. `errors` lists what to change.",
+        detail="The request is invalid. Each entry in errors says what to change.",
         errors=errors,
     )
     return problem_response(problem)
@@ -56,6 +58,12 @@ async def _validation_error(request: Request, exc: RequestValidationError) -> JS
 async def _http_error(request: Request, exc: HTTPException) -> JSONResponse:
     """Return 404, 405 and other HTTP errors as problem details."""
     return problem_response(_problem(exc.status_code, str(exc.detail)), headers=exc.headers)
+
+
+async def _service_busy(request: Request, exc: ServiceBusy) -> JSONResponse:
+    """Return a 503 that says when to retry."""
+    problem = _problem(503, f"The service is busy. Retry in {RETRY_AFTER_SECONDS} seconds.")
+    return problem_response(problem, headers={"Retry-After": str(RETRY_AFTER_SECONDS)})
 
 
 async def _internal_error(request: Request, exc: Exception) -> JSONResponse:

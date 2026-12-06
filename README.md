@@ -47,3 +47,4 @@ libraries (about 5.5 GB).
 | [0002](docs/decisions/0002-model-loading.md) | Load models at startup, before the port opens; one `/health` endpoint |
 | [0003](docs/decisions/0003-input-validation.md) | Input validation: reject what the model can't embed as sent; `truncate` is opt-in |
 | [0004](docs/decisions/0004-error-format.md) | Errors are RFC 9457 problem details |
+| [0005](docs/decisions/0005-load-shedding.md) | One inference at a time, load shedding (`503`), and checked vectors |
