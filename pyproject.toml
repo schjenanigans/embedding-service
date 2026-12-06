@@ -22,6 +22,8 @@ select = ["E", "F", "I", "B", "UP"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = ["model: loads the real models, so it is slow and needs them downloaded"]
+addopts = "-m 'not model'"
 
 [dependency-groups]
 dev = [

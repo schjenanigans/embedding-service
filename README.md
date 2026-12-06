@@ -49,3 +49,4 @@ libraries (about 5.5 GB).
 | [0004](docs/decisions/0004-error-format.md) | Errors are RFC 9457 problem details |
 | [0005](docs/decisions/0005-load-shedding.md) | One inference at a time, load shedding (`503`), and checked vectors |
 | [0006](docs/decisions/0006-request-logs.md) | One structured log line per request, never the texts |
+| [0007](docs/decisions/0007-reference-vectors.md) | Check each model against reference vectors in a test |

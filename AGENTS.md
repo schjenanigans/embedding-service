@@ -35,5 +35,6 @@ Read the relevant record before changing behaviour.
 uv sync                                                             # install
 uv run uvicorn embedding_service.main:app --reload --no-access-log  # run; Swagger UI at http://localhost:8000/docs
 uv run pytest                                                       # tests
+uv run pytest -m model                                              # tests on the real model (slow)
 uv run ruff format . && uv run ruff check .                         # format and lint
 ```
