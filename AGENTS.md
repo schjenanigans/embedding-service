@@ -23,6 +23,8 @@ Read the relevant record before changing behaviour.
 
 - Small, reviewable steps: one concern per commit. Tests ship with the feature they cover.
 - Commit messages explain *why*, and reference the decision record they implement.
+- Every module, class and function has a short docstring that says *what* it does.
+  The *why* lives in decision records, which code doesn't reference.
 - Ask before adding a dependency, and say what it is needed for.
 - Keep it simple, this repository is scoped as an interview case.
 - If the decision records don't settle a behaviour, ask. Don't guess.

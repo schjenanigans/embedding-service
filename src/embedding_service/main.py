@@ -17,13 +17,14 @@ def create_app(load: Callable[[], dict] = load_models) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
+        """Load the models before the server accepts requests."""
         app.state.models = load()
         yield
 
     app = FastAPI(
         title="embedding-service",
         version=version("embedding-service"),
-        description="Text embeddings over HTTP. The design is recorded in `docs/decisions/`.",
+        description="Text embeddings over HTTP.",
         lifespan=lifespan,
     )
 

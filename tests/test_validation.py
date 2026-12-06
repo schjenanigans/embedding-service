@@ -10,6 +10,7 @@ REQUEST = {"model": "multilingual-e5-large", "input_type": "query"}
 
 
 def post(client: TestClient, texts: list[str], **fields) -> dict:
+    """Post texts, expect a 422, and return its errors."""
     response = client.post("/v1/embed", json=REQUEST | {"texts": texts} | fields)
     assert response.status_code == 422, response.text
     return response.json()["detail"]
@@ -27,10 +28,12 @@ def test_blank_text_is_rejected(client: TestClient, text: str) -> None:
 
 
 def test_too_many_texts_are_rejected(client: TestClient) -> None:
+    """More than MAX_TEXTS texts get a 422."""
     assert post(client, ["a"] * (MAX_TEXTS + 1))[0]["loc"] == ["body", "texts"]
 
 
 def test_too_many_characters_are_rejected(client: TestClient) -> None:
+    """More than MAX_CHARACTERS characters in total get a 422."""
     assert "characters" in post(client, ["a" * (MAX_CHARACTERS + 1)])[0]["msg"]
 
 
@@ -54,6 +57,7 @@ def test_text_over_the_token_limit_is_rejected_by_default(client: TestClient) ->
 def test_truncate_embeds_a_long_text_and_counts_only_what_was_embedded(
     client: TestClient,
 ) -> None:
+    """With `truncate`, a ten-token text is embedded and `usage` counts the eight kept."""
     text = "one two three four five six seven eight nine"
 
     response = client.post("/v1/embed", json=REQUEST | {"texts": [text], "truncate": True})

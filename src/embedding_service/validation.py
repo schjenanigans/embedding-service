@@ -1,4 +1,4 @@
-"""Validation checks that need the model's tokenizer. See docs/decisions/0003."""
+"""Validation checks that need the model's tokenizer."""
 
 from fastapi.exceptions import RequestValidationError
 

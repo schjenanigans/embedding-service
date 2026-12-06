@@ -1,4 +1,4 @@
-"""Loads the registry's models once, at startup. See docs/decisions/0002."""
+"""Loads the registry's models once, at startup."""
 
 import torch
 from sentence_transformers import SentenceTransformer

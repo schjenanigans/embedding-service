@@ -16,12 +16,15 @@ class FakeModel:
     max_seq_length = 8
 
     def encode_query(self, texts: list[str]) -> np.ndarray:
+        """Return [1, 0] for each text."""
         return np.array([[1.0, 0.0]] * len(texts))
 
     def encode_document(self, texts: list[str]) -> np.ndarray:
+        """Return [0, 1] for each text."""
         return np.array([[0.0, 1.0]] * len(texts))
 
     def tokenizer(self, texts: list[str], **kwargs) -> dict:
+        """Return one token per word."""
         return {"input_ids": [text.split() for text in texts]}
 
 

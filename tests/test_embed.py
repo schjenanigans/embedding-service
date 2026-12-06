@@ -34,7 +34,7 @@ def test_usage_counts_the_prefix_too(client: TestClient) -> None:
 
 
 def test_unknown_model_is_rejected_with_the_available_models(client: TestClient) -> None:
-    """The 422 tells the caller which models exist (decision 0001)."""
+    """The 422 lists the models that exist."""
     response = client.post("/v1/embed", json=REQUEST | {"model": "text-embedding-3-small"})
 
     assert response.status_code == 422

@@ -1,4 +1,4 @@
-"""Request and response bodies of the public API. See docs/decisions/0001 and 0003."""
+"""Request and response bodies of the public API."""
 
 from typing import Annotated, Literal
 
@@ -9,19 +9,22 @@ from embedding_service.registry import MODELS, InputType
 # The registry's model names. An unknown name is rejected with a 422 that lists them.
 ModelName = Literal[tuple(MODELS)]
 
-# Request limits. See docs/decisions/0003. Placeholders until the benchmark sets them.
+# Request limits. Placeholders until the benchmark sets them.
 MAX_TEXTS = 256
 MAX_CHARACTERS = 1_000_000
 MAX_TOKENS = 16_384
 
 
 def _not_blank(text: str) -> str:
+    """Reject a text that is empty or only whitespace."""
     if not text.strip():
         raise ValueError("text is empty or only whitespace")
     return text
 
 
 class EmbedRequest(BaseModel):
+    """Texts to embed, and how to embed them."""
+
     model: ModelName = Field(description="Which model to embed with.")
     input_type: InputType = Field(
         description="`query` for search queries, `document` for texts stored in an index."
@@ -41,6 +44,7 @@ class EmbedRequest(BaseModel):
     @field_validator("texts")
     @classmethod
     def _limit_total_characters(cls, texts: list[str]) -> list[str]:
+        """Reject texts with more than MAX_CHARACTERS characters in total."""
         total = sum(len(text) for text in texts)
         if total > MAX_CHARACTERS:
             raise ValueError(
@@ -50,12 +54,16 @@ class EmbedRequest(BaseModel):
 
 
 class Usage(BaseModel):
+    """What the request consumed."""
+
     total_tokens: int = Field(
         description="Tokens embedded, including the model's prefix, after any truncation."
     )
 
 
 class EmbedResponse(BaseModel):
+    """The embeddings, and the model that produced them."""
+
     model: ModelName = Field(description="The model that produced the embeddings.")
     embeddings: list[list[float]] = Field(description="One vector per text, in input order.")
     usage: Usage

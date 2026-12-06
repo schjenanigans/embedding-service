@@ -1,7 +1,7 @@
 """The models this service serves.
 
 Everything model-specific lives here: where the model comes from, the pinned
-revision, and the prefix each input type needs. See docs/decisions/0001.
+revision, and the prefix each input type needs.
 """
 
 from dataclasses import dataclass
