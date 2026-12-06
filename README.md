@@ -22,7 +22,7 @@ Content-Type: application/json
 
 - `model` and `input_type` are required. See [0001](docs/decisions/0001-api-contract.md) for why.
 - Swagger UI will be served at `/docs`.
-- Health endpoints: `/health/live` and `/health/ready`.
+- Health check: `GET /health` answers once the model is loaded.
 
 ## Running locally
 
@@ -33,11 +33,15 @@ uv sync
 uv run uvicorn embedding_service.main:app
 ```
 
-Swagger UI is at http://localhost:8000/docs. A GPU is optional. Note that on Linux the
-install includes PyTorch's CUDA libraries (about 5.5 GB).
+The first start downloads the model (about 2.2 GB) into the Hugging Face cache. Later starts
+take about 10 seconds. Swagger UI is then at http://localhost:8000/docs.
+
+A GPU is used if there is one. Note that on Linux the install includes PyTorch's CUDA
+libraries (about 5.5 GB).
 
 ## Design decisions
 
 | # | Decision |
 |---|---|
 | [0001](docs/decisions/0001-api-contract.md) | API contract: the caller states `model` and `input_type` explicitly |
+| [0002](docs/decisions/0002-model-loading.md) | Load models at startup, before the port opens; one `/health` endpoint |
