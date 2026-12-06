@@ -16,8 +16,6 @@ def create_app(load: Callable[[], dict] = load_models) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
-        # uvicorn opens the port only after this finishes, so no request arrives before
-        # the models are loaded. See docs/decisions/0002.
         app.state.models = load()
         yield
 

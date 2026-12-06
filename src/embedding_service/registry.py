@@ -15,7 +15,7 @@ class ModelSpec:
     """How to load one model and how to prefix its inputs."""
 
     hf_id: str
-    revision: str  # pinned Hugging Face commit, so the weights can't change under us
+    revision: str  # pinned Hugging Face commit
     prompts: dict[InputType, str]  # the prefix the model was trained with, per input type
 
 

@@ -1,4 +1,4 @@
-"""Shared test setup. A fake model stands in for e5, so tests skip the 2.2 GB download."""
+"""Shared test setup: a fake model in place of e5, and a client for the app."""
 
 from collections.abc import Iterator
 

@@ -43,7 +43,7 @@ def test_unknown_model_is_rejected_with_the_available_models(client: TestClient)
 
 @pytest.mark.parametrize("field", ["model", "input_type"])
 def test_model_and_input_type_are_required(client: TestClient, field: str) -> None:
-    """No defaults: both change what a vector means (decision 0001)."""
+    """A request without `model` or `input_type` gets a 422."""
     body = {key: value for key, value in REQUEST.items() if key != field}
 
     response = client.post("/v1/embed", json=body)
