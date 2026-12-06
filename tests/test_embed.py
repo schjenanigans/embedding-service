@@ -1,0 +1,51 @@
+"""Tests for POST /v1/embed, against the fake model in conftest.py."""
+
+import pytest
+from fastapi.testclient import TestClient
+
+REQUEST = {
+    "model": "multilingual-e5-large",
+    "input_type": "query",
+    "texts": ["Hvad er hovedstaden i Danmark?"],
+}
+
+
+@pytest.mark.parametrize(
+    ("input_type", "vector"), [("query", [1.0, 0.0]), ("document", [0.0, 1.0])]
+)
+def test_input_type_selects_how_texts_are_embedded(
+    client: TestClient, input_type: str, vector: list[float]
+) -> None:
+    """Queries and documents go through their own encoder, one vector per text, in order."""
+    response = client.post(
+        "/v1/embed", json=REQUEST | {"input_type": input_type, "texts": ["a", "b"]}
+    )
+
+    assert response.status_code == 200
+    assert response.json()["model"] == "multilingual-e5-large"
+    assert response.json()["embeddings"] == [vector, vector]
+
+
+def test_usage_counts_the_prefix_too(client: TestClient) -> None:
+    """The fake model counts `query: Hvad er hovedstaden i Danmark?` as six tokens."""
+    response = client.post("/v1/embed", json=REQUEST)
+
+    assert response.json()["usage"] == {"total_tokens": 6}
+
+
+def test_unknown_model_is_rejected_with_the_available_models(client: TestClient) -> None:
+    """The 422 tells the caller which models exist (decision 0001)."""
+    response = client.post("/v1/embed", json=REQUEST | {"model": "text-embedding-3-small"})
+
+    assert response.status_code == 422
+    assert "multilingual-e5-large" in response.text
+
+
+@pytest.mark.parametrize("field", ["model", "input_type"])
+def test_model_and_input_type_are_required(client: TestClient, field: str) -> None:
+    """No defaults: both change what a vector means (decision 0001)."""
+    body = {key: value for key, value in REQUEST.items() if key != field}
+
+    response = client.post("/v1/embed", json=body)
+
+    assert response.status_code == 422

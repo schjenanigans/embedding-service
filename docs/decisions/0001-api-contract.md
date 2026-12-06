@@ -35,6 +35,8 @@ Principle: **anything that changes what a vector means must be stated explicitly
    Adding a model means adding an entry, not writing new code.
 4. The API is **versioned in the path** (`/v1/embed`). A gateway may add a service
    prefix, e.g. `/embedding-service/v1/embed`.
+5. The response has `model`, `embeddings` (one vector per text, in input order) and
+   `usage.total_tokens`, which counts the prefix and the model's special tokens.
 
 ## Alternatives considered
 
