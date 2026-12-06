@@ -57,7 +57,7 @@ def test_model_and_input_type_are_required(client: TestClient, field: str) -> No
 @pytest.mark.parametrize("vector", [[float("nan"), 0.0], [0.5, 0.0]], ids=["nan", "not-unit"])
 def test_broken_vectors_are_a_500(model, vector: list[float]) -> None:
     """A vector that is not finite or not unit length is never returned."""
-    model.encode_query = lambda texts: np.array([vector] * len(texts))
+    model.encode_query = lambda texts, **kwargs: np.array([vector] * len(texts))
     app = create_app(load=lambda: {"multilingual-e5-large": model})
 
     with TestClient(app, raise_server_exceptions=False) as client:

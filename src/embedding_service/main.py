@@ -1,5 +1,6 @@
 """Application entry point: `uvicorn embedding_service.main:app`."""
 
+import time
 from collections.abc import AsyncGenerator, Callable
 from contextlib import asynccontextmanager
 from importlib.metadata import version
@@ -10,6 +11,7 @@ from fastapi.concurrency import run_in_threadpool
 from embedding_service.errors import add_error_handlers
 from embedding_service.load_shedding import inference_slot, inference_slots
 from embedding_service.loading import load_models
+from embedding_service.logs import add_request_logging, configure_logging, ms_since
 from embedding_service.registry import MODELS
 from embedding_service.schemas import (
     EmbedRequest,
@@ -38,6 +40,7 @@ def create_app(load: Callable[[], dict] = load_models) -> FastAPI:
         lifespan=lifespan,
     )
     add_error_handlers(app)
+    add_request_logging(app)
 
     @app.get("/health")
     def health() -> dict[str, str]:
@@ -54,24 +57,37 @@ def create_app(load: Callable[[], dict] = load_models) -> FastAPI:
     )
     async def embed(body: EmbedRequest, request: Request) -> EmbedResponse:
         """Embed texts. `input_type` selects the prefix the model was trained with."""
+        log = request.state.log_fields
+        log.update(
+            model=body.model,
+            input_type=body.input_type,
+            texts=len(body.texts),
+            truncate=body.truncate,
+        )
         model = request.app.state.models[body.model]
         spec = MODELS[body.model]
         prefix = spec.prompts[body.input_type]
         token_counts = await run_in_threadpool(count_tokens, model, prefix, body.texts)
+        log["tokens"] = sum(min(count, model.max_seq_length) for count in token_counts)
         check_texts(body, spec, token_counts, model.max_seq_length)
 
         encode = model.encode_query if body.input_type == "query" else model.encode_document
+        started = time.perf_counter()
         async with inference_slot(request.app.state.inference_slots):
-            vectors = await run_in_threadpool(encode, body.texts)
+            log["wait_ms"] = ms_since(started)
+            started = time.perf_counter()
+            vectors = await run_in_threadpool(encode, body.texts, show_progress_bar=False)
+            log["compute_ms"] = ms_since(started)
         check_vectors(vectors)
 
         return EmbedResponse(
             model=body.model,
             embeddings=vectors.tolist(),
-            usage=Usage(total_tokens=sum(min(n, model.max_seq_length) for n in token_counts)),
+            usage=Usage(total_tokens=log["tokens"]),
         )
 
     return app
 
 
+configure_logging()
 app = create_app()

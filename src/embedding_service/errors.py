@@ -68,4 +68,5 @@ async def _service_busy(request: Request, exc: ServiceBusy) -> JSONResponse:
 
 async def _internal_error(request: Request, exc: Exception) -> JSONResponse:
     """Return a 500 that says nothing about the exception."""
-    return problem_response(_problem(500, "The service failed to handle the request."))
+    problem = _problem(500, "The service failed to handle the request.")
+    return problem_response(problem, headers={"X-Request-ID": request.state.request_id})

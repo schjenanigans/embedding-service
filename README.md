@@ -30,7 +30,7 @@ Requires [uv](https://docs.astral.sh/uv/getting-started/installation/).
 
 ```bash
 uv sync
-uv run uvicorn embedding_service.main:app
+uv run uvicorn embedding_service.main:app --no-access-log
 ```
 
 The first start downloads the model (about 2.2 GB) into the Hugging Face cache. Later starts
@@ -48,3 +48,4 @@ libraries (about 5.5 GB).
 | [0003](docs/decisions/0003-input-validation.md) | Input validation: reject what the model can't embed as sent; `truncate` is opt-in |
 | [0004](docs/decisions/0004-error-format.md) | Errors are RFC 9457 problem details |
 | [0005](docs/decisions/0005-load-shedding.md) | One inference at a time, load shedding (`503`), and checked vectors |
+| [0006](docs/decisions/0006-request-logs.md) | One structured log line per request, never the texts |

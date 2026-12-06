@@ -41,7 +41,7 @@ def test_unknown_path_is_problem_details(client: TestClient) -> None:
 def test_unexpected_error_is_a_500_without_internals(model) -> None:
     """The response says nothing about the exception."""
 
-    def fail(texts: list[str]) -> None:
+    def fail(texts: list[str], **kwargs) -> None:
         """Raise an error whose message must not reach the caller."""
         raise RuntimeError("secret internals")
 
