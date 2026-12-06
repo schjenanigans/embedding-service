@@ -26,7 +26,15 @@ Content-Type: application/json
 
 ## Running locally
 
-_Added with the project scaffold._
+Requires [uv](https://docs.astral.sh/uv/getting-started/installation/).
+
+```bash
+uv sync
+uv run uvicorn embedding_service.main:app
+```
+
+Swagger UI is at http://localhost:8000/docs. A GPU is optional. Note that on Linux the
+install includes PyTorch's CUDA libraries (about 5.5 GB).
 
 ## Design decisions
 

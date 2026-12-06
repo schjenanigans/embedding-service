@@ -28,4 +28,9 @@ Read the relevant record before changing behaviour.
 
 ## Commands
 
-_Added with the project scaffold._
+```bash
+uv sync                                             # install
+uv run uvicorn embedding_service.main:app --reload  # run; Swagger UI at http://localhost:8000/docs
+uv run pytest                                       # tests
+uv run ruff format . && uv run ruff check .         # format and lint
+```
