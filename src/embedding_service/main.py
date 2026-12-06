@@ -1,6 +1,6 @@
 """Application entry point: `uvicorn embedding_service.main:app`."""
 
-from collections.abc import AsyncIterator, Callable
+from collections.abc import AsyncGenerator, Callable
 from contextlib import asynccontextmanager
 from importlib.metadata import version
 
@@ -12,10 +12,10 @@ from embedding_service.schemas import EmbedRequest, EmbedResponse, Usage
 
 
 def create_app(load: Callable[[], dict] = load_models) -> FastAPI:
-    """Build the FastAPI application. Tests pass a fake `load` to skip the real model."""
+    """Build the FastAPI application. `load` returns the models to serve, keyed by name."""
 
     @asynccontextmanager
-    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
         # uvicorn opens the port only after this finishes, so no request arrives before
         # the models are loaded. See docs/decisions/0002.
         app.state.models = load()
