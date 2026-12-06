@@ -13,28 +13,28 @@ def post(client: TestClient, texts: list[str], **fields) -> dict:
     """Post texts, expect a 422, and return its errors."""
     response = client.post("/v1/embed", json=REQUEST | {"texts": texts} | fields)
     assert response.status_code == 422, response.text
-    return response.json()["detail"]
+    return response.json()["errors"]
 
 
 def test_texts_must_not_be_empty(client: TestClient) -> None:
     """An empty `texts` list gets a 422."""
-    assert post(client, [])[0]["loc"] == ["body", "texts"]
+    assert post(client, [])[0]["pointer"] == "#/texts"
 
 
 @pytest.mark.parametrize("text", ["", "   "])
 def test_blank_text_is_rejected(client: TestClient, text: str) -> None:
     """The error points at the blank text by its index."""
-    assert post(client, ["fine", text])[0]["loc"] == ["body", "texts", 1]
+    assert post(client, ["fine", text])[0]["pointer"] == "#/texts/1"
 
 
 def test_too_many_texts_are_rejected(client: TestClient) -> None:
     """More than MAX_TEXTS texts get a 422."""
-    assert post(client, ["a"] * (MAX_TEXTS + 1))[0]["loc"] == ["body", "texts"]
+    assert post(client, ["a"] * (MAX_TEXTS + 1))[0]["pointer"] == "#/texts"
 
 
 def test_too_many_characters_are_rejected(client: TestClient) -> None:
     """More than MAX_CHARACTERS characters in total get a 422."""
-    assert "characters" in post(client, ["a" * (MAX_CHARACTERS + 1)])[0]["msg"]
+    assert "characters" in post(client, ["a" * (MAX_CHARACTERS + 1)])[0]["detail"]
 
 
 @pytest.mark.parametrize("text", ["query: Hvad er hovedstaden?", "passage: København"])
@@ -42,7 +42,7 @@ def test_text_with_a_model_prefix_is_rejected(client: TestClient, text: str) -> 
     """A text that starts with `query: ` or `passage: ` gets a 422."""
     error = post(client, [text])[0]
 
-    assert error["loc"] == ["body", "texts", 0]
+    assert error["pointer"] == "#/texts/0"
     assert error["type"] == "prefix_included"
 
 
@@ -51,7 +51,7 @@ def test_text_over_the_token_limit_is_rejected_by_default(client: TestClient) ->
     error = post(client, ["one two three four five six seven eight nine"])[0]
 
     assert error["type"] == "text_too_long"
-    assert '"truncate": true' in error["msg"]
+    assert '"truncate": true' in error["detail"]
 
 
 def test_truncate_embeds_a_long_text_and_counts_only_what_was_embedded(
@@ -74,7 +74,7 @@ def test_too_many_tokens_per_request_are_rejected(
 
     error = post(client, ["a b", "c d", "e f"])[0]
 
-    assert error["loc"] == ["body", "texts"]
+    assert error["pointer"] == "#/texts"
     assert error["type"] == "too_many_tokens"
 
 
@@ -82,4 +82,4 @@ def test_every_problem_is_reported_at_once(client: TestClient) -> None:
     """One 422 lists the errors for every text."""
     errors = post(client, ["query: a", "one two three four five six seven eight nine"])
 
-    assert [error["loc"] for error in errors] == [["body", "texts", 0], ["body", "texts", 1]]
+    assert [error["pointer"] for error in errors] == ["#/texts/0", "#/texts/1"]

@@ -6,9 +6,16 @@ from importlib.metadata import version
 
 from fastapi import FastAPI, Request
 
+from embedding_service.errors import add_error_handlers
 from embedding_service.loading import load_models
 from embedding_service.registry import MODELS
-from embedding_service.schemas import EmbedRequest, EmbedResponse, Usage
+from embedding_service.schemas import (
+    EmbedRequest,
+    EmbedResponse,
+    Problem,
+    Usage,
+    ValidationProblem,
+)
 from embedding_service.validation import check_texts, count_tokens
 
 
@@ -27,13 +34,14 @@ def create_app(load: Callable[[], dict] = load_models) -> FastAPI:
         description="Text embeddings over HTTP.",
         lifespan=lifespan,
     )
+    add_error_handlers(app)
 
     @app.get("/health")
     def health() -> dict[str, str]:
         """Answers once the models are loaded. Use it for liveness, readiness and startup probes."""
         return {"status": "ok"}
 
-    @app.post("/v1/embed")
+    @app.post("/v1/embed", responses={422: {"model": ValidationProblem}, 500: {"model": Problem}})
     def embed(body: EmbedRequest, request: Request) -> EmbedResponse:
         """Embed texts. `input_type` selects the prefix the model was trained with."""
         model = request.app.state.models[body.model]

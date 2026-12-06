@@ -67,3 +67,26 @@ class EmbedResponse(BaseModel):
     model: ModelName = Field(description="The model that produced the embeddings.")
     embeddings: list[list[float]] = Field(description="One vector per text, in input order.")
     usage: Usage
+
+
+class Problem(BaseModel):
+    """An error response, as RFC 9457 problem details."""
+
+    type: str = "about:blank"
+    title: str = Field(description="The HTTP status phrase.")
+    status: int = Field(description="The HTTP status code.")
+    detail: str = Field(description="What went wrong.")
+
+
+class FieldError(BaseModel):
+    """One error in the request."""
+
+    pointer: str = Field(description="JSON Pointer to the invalid part of the request body.")
+    type: str = Field(description="Machine-readable error type, e.g. `text_too_long`.")
+    detail: str = Field(description="What to change.")
+
+
+class ValidationProblem(Problem):
+    """A 422 response, listing every error in the request."""
+
+    errors: list[FieldError] = Field(description="Every error in the request.")

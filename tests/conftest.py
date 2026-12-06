@@ -29,8 +29,14 @@ class FakeModel:
 
 
 @pytest.fixture
-def client() -> Iterator[TestClient]:
+def model() -> FakeModel:
+    """The fake model the app serves. A test can replace its methods."""
+    return FakeModel()
+
+
+@pytest.fixture
+def client(model: FakeModel) -> Iterator[TestClient]:
     """A client for the app, started with the fake model."""
-    app = create_app(load=lambda: {"multilingual-e5-large": FakeModel()})
+    app = create_app(load=lambda: {"multilingual-e5-large": model})
     with TestClient(app) as client:
         yield client
