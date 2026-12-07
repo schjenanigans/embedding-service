@@ -21,7 +21,7 @@ def test_committed_spec_matches_the_code(client: TestClient) -> None:
     served = client.get("/openapi.json").json()
 
     assert served == json.loads(SPEC.read_text()), (
-        "docs/openapi.json is out of date. Regenerate it with the command in AGENTS.md."
+        "docs/openapi.json is out of date. Regenerate it with make spec."
     )
 
 

@@ -7,12 +7,14 @@ and its model registry can hold more models.
 ## Running locally
 
 Requires [uv](https://docs.astral.sh/uv/getting-started/installation/), which installs
-Python 3.12 if needed.
+Python 3.12 if needed. The repository offers a Makefile target to run the API:
 
 ```bash
-uv sync
-uv run uvicorn embedding_service.main:app --no-access-log
+make api
 ```
+
+This runs `uv run uvicorn embedding_service.main:app --no-access-log`, which also installs
+the dependencies on first use.
 
 The first start downloads the model (about 2.2 GB) into the Hugging Face cache. Later starts
 take about 10 seconds. Swagger UI is then at http://localhost:8000/docs.
@@ -43,12 +45,13 @@ POST /v1/embed
 Errors are [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) problem details. Every
 response has an `X-Request-ID` header that matches the service's log line.
 
-## Tests and benchmark
+## Development
 
 ```bash
-uv run pytest                          # tests, with a fake model
-uv run pytest -m model                 # the real model against its reference vectors
-uv run python benchmarks/benchmark.py  # speed on CPU and GPU
+make api                # runs the API locally
+make tests              # runs tests, with a fake model
+make benchmark          # compares speed on CPU and GPU
+make spec               # regenerates docs/openapi.json after changing the API
 ```
 
 ## Code
@@ -63,9 +66,3 @@ uv run python benchmarks/benchmark.py  # speed on CPU and GPU
 | `errors.py` | Error responses as problem details |
 | `load_shedding.py` | One inference at a time, and `503` after a 10 s wait |
 | `logs.py` | JSON logs and request IDs |
-
-## Deploying
-
-- Put the model in the container image and run with `HF_HUB_OFFLINE=1`, so the service
-  never downloads it at startup.
-- Run one uvicorn process per GPU.

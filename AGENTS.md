@@ -33,16 +33,12 @@ Read the relevant record before changing behaviour.
 ## Commands
 
 ```bash
-uv sync                                                             # install
-uv run uvicorn embedding_service.main:app --reload --no-access-log  # run; Swagger UI at http://localhost:8000/docs
-uv run pytest                                                       # tests
-uv run pytest -m model                                              # tests on the real model (slow)
-uv run python benchmarks/benchmark.py                               # benchmark (slow)
-uv run ruff format . && uv run ruff check .                         # format and lint
+make api                                     # run; Swagger UI at http://localhost:8000/docs
+make tests                                   # tests
+make benchmark                               # benchmark (slow)
+make spec                                    # regenerate docs/openapi.json
+uv run pytest -m model                       # tests on the real model (slow)
+uv run ruff format . && uv run ruff check .  # format and lint
 ```
 
-After changing the API, regenerate `docs/openapi.json`. A test fails until you do.
-
-```bash
-uv run python -c "import json; from embedding_service.main import app; print(json.dumps(app.openapi(), indent=2))" > docs/openapi.json
-```
+After changing the API, run `make spec`. A test fails until you do.
