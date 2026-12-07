@@ -1,0 +1,298 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "embedding-service",
+    "description": "Text embeddings over HTTP.",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Health",
+        "description": "Answers once the models are loaded. Use it for liveness, readiness and startup probes.",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "type": "string"
+                  },
+                  "type": "object",
+                  "title": "Response Health Health Get"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/embed": {
+      "post": {
+        "summary": "Embed",
+        "description": "Embed texts. `input_type` selects the prefix the model was trained with.",
+        "operationId": "embed_v1_embed_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmbedRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmbedResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request. Each entry in `errors` says what to change.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Unexpected failure. The service log has the details, under the response's `X-Request-ID`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Busy. Retry after the number of seconds in `Retry-After`.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "EmbedRequest": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "const": "multilingual-e5-large",
+            "title": "Model",
+            "description": "Which model to embed with."
+          },
+          "input_type": {
+            "type": "string",
+            "enum": [
+              "query",
+              "document"
+            ],
+            "title": "Input Type",
+            "description": "`query` for search queries, `document` for texts stored in an index."
+          },
+          "texts": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 256,
+            "minItems": 1,
+            "title": "Texts",
+            "description": "The texts to embed. The service adds the model's input prefix (if any), so a text that already starts with one returns `422`. At most 1,000,000 characters and 16,384 tokens in total.",
+            "examples": [
+              [
+                "Hvad er hovedstaden i Danmark?"
+              ]
+            ]
+          },
+          "truncate": {
+            "type": "boolean",
+            "title": "Truncate",
+            "description": "Determines whether texts over the model's token limit are truncated. `false` returns `422`; `true` cuts the text to the limit and embeds it.",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "model",
+          "input_type",
+          "texts"
+        ],
+        "title": "EmbedRequest",
+        "description": "Texts to embed, and how to embed them."
+      },
+      "EmbedResponse": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "const": "multilingual-e5-large",
+            "title": "Model",
+            "description": "The model that produced the embeddings."
+          },
+          "embeddings": {
+            "items": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "type": "array",
+            "title": "Embeddings",
+            "description": "One unit-length vector per text, in input order. The dot product of two vectors is their cosine similarity."
+          },
+          "usage": {
+            "$ref": "#/components/schemas/Usage"
+          }
+        },
+        "type": "object",
+        "required": [
+          "model",
+          "embeddings",
+          "usage"
+        ],
+        "title": "EmbedResponse",
+        "description": "The embeddings, and the model that produced them."
+      },
+      "FieldError": {
+        "properties": {
+          "pointer": {
+            "type": "string",
+            "title": "Pointer",
+            "description": "JSON Pointer to the invalid part of the request body."
+          },
+          "type": {
+            "type": "string",
+            "title": "Type",
+            "description": "Machine-readable error type, e.g. `text_too_long`."
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail",
+            "description": "What to change."
+          }
+        },
+        "type": "object",
+        "required": [
+          "pointer",
+          "type",
+          "detail"
+        ],
+        "title": "FieldError",
+        "description": "One error in the request."
+      },
+      "Problem": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "title": "Type",
+            "default": "about:blank"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "description": "The HTTP status phrase."
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status",
+            "description": "The HTTP status code."
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail",
+            "description": "What went wrong."
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "status",
+          "detail"
+        ],
+        "title": "Problem",
+        "description": "An error response, as RFC 9457 problem details."
+      },
+      "Usage": {
+        "properties": {
+          "total_tokens": {
+            "type": "integer",
+            "title": "Total Tokens",
+            "description": "Tokens embedded, including the model's prefix, after any truncation."
+          }
+        },
+        "type": "object",
+        "required": [
+          "total_tokens"
+        ],
+        "title": "Usage",
+        "description": "What the request consumed."
+      },
+      "ValidationProblem": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "title": "Type",
+            "default": "about:blank"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "description": "The HTTP status phrase."
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status",
+            "description": "The HTTP status code."
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail",
+            "description": "What went wrong."
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/FieldError"
+            },
+            "type": "array",
+            "title": "Errors",
+            "description": "Every error in the request."
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "status",
+          "detail",
+          "errors"
+        ],
+        "title": "ValidationProblem",
+        "description": "A 422 response, listing every error in the request."
+      }
+    }
+  }
+}

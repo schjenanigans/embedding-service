@@ -40,3 +40,9 @@ uv run pytest -m model                                              # tests on t
 uv run python benchmarks/benchmark.py                               # benchmark (slow)
 uv run ruff format . && uv run ruff check .                         # format and lint
 ```
+
+After changing the API, regenerate `docs/openapi.json`. A test fails until you do.
+
+```bash
+uv run python -c "import json; from embedding_service.main import app; print(json.dumps(app.openapi(), indent=2))" > docs/openapi.json
+```

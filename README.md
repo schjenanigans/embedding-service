@@ -23,6 +23,7 @@ includes PyTorch's CUDA libraries (about 5.5 GB).
 ## API
 
 The full reference is Swagger UI at http://localhost:8000/docs, generated from the code.
+The same spec is committed as [`docs/openapi.json`](docs/openapi.json).
 
 | Endpoint | Purpose |
 |---|---|
