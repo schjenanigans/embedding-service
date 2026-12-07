@@ -50,9 +50,20 @@ def create_app(load: Callable[[], dict] = load_models) -> FastAPI:
     @app.post(
         "/v1/embed",
         responses={
-            422: {"model": ValidationProblem},
-            500: {"model": Problem},
-            503: {"model": Problem},
+            422: {
+                "model": ValidationProblem,
+                "description": "Invalid request. Each entry in `errors` says what to change.",
+            },
+            500: {
+                "model": Problem,
+                "description": "Unexpected failure. The service log has the details, "
+                "under the response's `X-Request-ID`.",
+            },
+            503: {
+                "model": Problem,
+                "description": "Busy. Retry after the number of seconds in `Retry-After`.",
+                "headers": {"Retry-After": {"schema": {"type": "integer"}}},
+            },
         },
     )
     async def embed(body: EmbedRequest, request: Request) -> EmbedResponse:

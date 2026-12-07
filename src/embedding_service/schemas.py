@@ -33,7 +33,9 @@ class EmbedRequest(BaseModel):
         min_length=1,
         max_length=MAX_TEXTS,
         description="The texts to embed. The service adds the model's input prefix (if any), "
-        "so a text that already starts with one returns `422`.",
+        "so a text that already starts with one returns `422`. At most "
+        f"{MAX_CHARACTERS:,} characters and {MAX_TOKENS:,} tokens in total.",
+        examples=[["Hvad er hovedstaden i Danmark?"]],
     )
     truncate: bool = Field(
         default=False,
