@@ -45,7 +45,7 @@ POST /v1/embed
 Errors are [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) problem details. Every
 response has an `X-Request-ID` header that matches the service's log line.
 
-## Development
+## Development commands
 
 ```bash
 make api                # runs the API locally
@@ -54,7 +54,7 @@ make benchmark          # compares speed on CPU and GPU
 make spec               # regenerates docs/openapi.json after changing the API
 ```
 
-## Code
+## Code overview
 
 | File | What it does |
 |---|---|
