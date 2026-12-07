@@ -1,8 +1,8 @@
 """Request and response bodies of the public API."""
 
-from typing import Annotated, Literal
+from typing import Literal
 
-from pydantic import AfterValidator, BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, field_validator
 
 from embedding_service.registry import MODELS, InputType
 
@@ -15,13 +15,6 @@ MAX_CHARACTERS = 1_000_000
 MAX_TOKENS = 16_384
 
 
-def _not_blank(text: str) -> str:
-    """Reject a text that is empty or only whitespace."""
-    if not text.strip():
-        raise ValueError("text is empty or only whitespace")
-    return text
-
-
 class EmbedRequest(BaseModel):
     """Texts to embed, and how to embed them."""
 
@@ -29,7 +22,7 @@ class EmbedRequest(BaseModel):
     input_type: InputType = Field(
         description="`query` for search queries, `document` for texts stored in an index."
     )
-    texts: list[Annotated[str, AfterValidator(_not_blank)]] = Field(
+    texts: list[str] = Field(
         min_length=1,
         max_length=MAX_TEXTS,
         description="The texts to embed. The service adds the model's input prefix (if any), "

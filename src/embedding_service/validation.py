@@ -28,6 +28,9 @@ def check_texts(
 
     for i, (text, count) in enumerate(zip(body.texts, token_counts, strict=True)):
         location = ("body", "texts", i)
+        if not text.strip():
+            message = "Text is empty or only whitespace. Remove it, or send the text you meant."
+            errors.append(_error(location, "empty_text", message))
         for prefix in prefixes:
             if text.startswith(prefix):
                 message = f"Text starts with {prefix!r}. Send it without: the service adds it."

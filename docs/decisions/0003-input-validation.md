@@ -17,8 +17,11 @@ Decision 0001 left open what to do with a text that already starts with a prefix
 
 ## Decision
 
-1. **Every input error is a `422` that says what to change**, and all errors in a request
-   are reported together.
+1. **Every input error is a `422` that says what to change.** Errors are found in two
+   passes. The first checks the request's shape: its fields, the number of texts and the
+   characters. The second checks each text against the model: empty, prefix and token
+   limits. It needs a valid `model`, so it runs once the first pass succeeds. Each pass
+   reports all of its errors together.
 2. **Per text:**
    - It must not be empty or only whitespace.
    - It must not start with one of the model's prefixes (`query: `, `passage: `). The

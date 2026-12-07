@@ -24,7 +24,9 @@ def test_texts_must_not_be_empty(client: TestClient) -> None:
 @pytest.mark.parametrize("text", ["", "   "])
 def test_blank_text_is_rejected(client: TestClient, text: str) -> None:
     """The error points at the blank text by its index."""
-    assert post(client, ["fine", text])[0]["pointer"] == "#/texts/1"
+    error = post(client, ["fine", text])[0]
+
+    assert (error["pointer"], error["type"]) == ("#/texts/1", "empty_text")
 
 
 def test_too_many_texts_are_rejected(client: TestClient) -> None:
@@ -78,8 +80,12 @@ def test_too_many_tokens_per_request_are_rejected(
     assert error["type"] == "too_many_tokens"
 
 
-def test_every_problem_is_reported_at_once(client: TestClient) -> None:
-    """One 422 lists the errors for every text."""
-    errors = post(client, ["query: a", "one two three four five six seven eight nine"])
+def test_every_problem_with_a_text_is_reported_at_once(client: TestClient) -> None:
+    """One 422 lists the errors for every text: prefix, empty and too long."""
+    errors = post(client, ["query: a", "", "one two three four five six seven eight nine"])
 
-    assert [error["pointer"] for error in errors] == ["#/texts/0", "#/texts/1"]
+    assert [(error["pointer"], error["type"]) for error in errors] == [
+        ("#/texts/0", "prefix_included"),
+        ("#/texts/1", "empty_text"),
+        ("#/texts/2", "text_too_long"),
+    ]
