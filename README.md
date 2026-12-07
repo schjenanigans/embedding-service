@@ -68,9 +68,9 @@ make spec               # regenerates docs/openapi.json after changing the API
 | `logs.py` | JSON logs and request IDs |
 
 ## Repository state and next steps
-The embedding model works and runs locally on GPU/CPU, and all `make` commands work.
+The embedding model works and runs locally on GPU/CPU, and all `make` commands work (benchmark output could be cleaned a bit but is functional).
 For full production the app would need to be containerized and configured for e.g. Docker.
-Should also integrate with OpenTelemetry, e.g. into AppInsights in Azure  .
+Should also integrate with OpenTelemetry, e.g. into AppInsights in Azure.
 The repository itself should also have a proper CI/CD pipeline.
 Settings should be migrated to .env and environment variables, currently they live as constants.
 The tests were largely AI generated, so they definitely need a pass for overlap and case validity.
