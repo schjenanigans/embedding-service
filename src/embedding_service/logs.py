@@ -31,10 +31,11 @@ class JsonFormatter(logging.Formatter):
 
 
 def configure_logging() -> None:
-    """Write INFO and above from every logger that reaches the root to stdout, as JSON."""
+    """Write the service's INFO logs and other libraries' warnings to stdout, as JSON."""
     handler = logging.StreamHandler(sys.stdout)
     handler.setFormatter(JsonFormatter())
-    logging.basicConfig(level=INFO, handlers=[handler])
+    logging.basicConfig(level=WARNING, handlers=[handler])
+    logging.getLogger("embedding_service").setLevel(INFO)
 
 
 def add_request_logging(app: FastAPI) -> None:

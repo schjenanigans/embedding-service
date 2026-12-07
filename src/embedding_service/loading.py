@@ -5,6 +5,7 @@ import time
 
 import torch
 from sentence_transformers import SentenceTransformer
+from transformers.utils import logging as transformers_logging
 
 from embedding_service.registry import MODELS, ModelSpec
 
@@ -12,7 +13,8 @@ logger = logging.getLogger(__name__)
 
 
 def load_models() -> dict[str, SentenceTransformer]:
-    """Load every model in the registry, keyed by the name callers use."""
+    """Load every model in the registry, keyed by the name callers use, without progress bars."""
+    transformers_logging.disable_progress_bar()
     return {name: load_model(spec) for name, spec in MODELS.items()}
 
 
