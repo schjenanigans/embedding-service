@@ -9,7 +9,7 @@ from embedding_service.registry import MODELS, InputType
 # The registry's model names. An unknown name is rejected with a 422 that lists them.
 ModelName = Literal[tuple(MODELS)]
 
-# Request limits. Placeholders until the benchmark sets them.
+# Request limits.
 MAX_TEXTS = 256
 MAX_CHARACTERS = 1_000_000
 MAX_TOKENS = 16_384

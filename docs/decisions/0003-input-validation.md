@@ -26,7 +26,7 @@ Decision 0001 left open what to do with a text that already starts with a prefix
      still adds prefixes itself. This settles 0001's open question.
    - It must fit the model's token limit, counting the prefix and special tokens. A longer
      text is rejected unless the caller sends `"truncate": true`. The default never cuts.
-3. **Per request** (placeholders until the benchmark sets them):
+3. **Per request** (confirmed by the benchmark in 0008):
    - 1 to 256 texts. Bounds the response: each 1024-dim vector is about 20 KB of JSON.
    - At most 1,000,000 characters. Bounds tokenizer work, which comes before tokens are counted.
    - At most 16,384 tokens. Bounds inference time. The same as TEI's default `max-batch-tokens`.

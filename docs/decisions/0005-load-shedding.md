@@ -7,7 +7,7 @@
 
 One GPU runs one batch at a time. sentence-transformers already batches the texts within
 a request, so running several requests' inferences at once mostly adds memory use and
-contention. The benchmark will check whether two at a time helps.
+contention. 0008 measured two at a time: it doesn't help.
 
 FastAPI runs a plain `def` endpoint in a pool of 40 worker threads. Without a limit, a
 burst of requests queues there with no bound on the wait, so latency grows until callers
@@ -31,7 +31,7 @@ fp16 can overflow to `inf` or `NaN` without raising an error.
    0.01). Otherwise the response is a `500`. The API promises unit-length vectors, so the
    dot product of two vectors is their cosine similarity.
 
-The limit, the wait and `Retry-After` are placeholders until the benchmark sets them.
+The benchmark in 0008 confirms the limit, the wait and `Retry-After`.
 
 ## Alternatives considered
 

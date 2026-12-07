@@ -4,7 +4,6 @@ import asyncio
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
-# Placeholders until the benchmark sets them.
 MAX_CONCURRENT_INFERENCES = 1
 MAX_WAIT_SECONDS = 10.0
 RETRY_AFTER_SECONDS = 5

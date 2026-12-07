@@ -25,8 +25,8 @@ startup "typically poor and unpredictable".
 1. **Every registry model is loaded once, in `lifespan`, before the port opens**, followed
    by one warm-up encode. No request can arrive before the models are ready.
 2. **The GPU is used if there is one, otherwise the CPU.** fp16 on GPU, which halves
-   memory and speeds up inference; fp32 on CPU, where fp16 is usually slower. The benchmark
-   will check that fp16 vectors match fp32 closely enough.
+   memory and speeds up inference; fp32 on CPU, where fp16 is usually slower. Measured in
+   0008: fp16 is 3.4× faster on the GPU and 3.6× slower on the CPU, with the same vectors.
 3. **Weights are downloaded ahead of time, not at startup.** The registry pins each model
    to a commit. In production the weights are baked into the container image and the
    server runs with `HF_HUB_OFFLINE=1`, so it never downloads. Locally, the first start
