@@ -22,7 +22,8 @@ Read the relevant record before changing behaviour.
 ## How we work
 
 - Small, reviewable steps: one concern per commit. Tests ship with the feature they cover.
-- Commit messages explain *why*, and reference the decision record they implement.
+- Commit messages say what the commit adds or changes, in plain words, and name the
+  decision record that explains why.
 - Every module, class and function has a short docstring that says *what* it does.
   The *why* lives in decision records, which code doesn't reference.
 - Ask before adding a dependency, and say what it is needed for.
