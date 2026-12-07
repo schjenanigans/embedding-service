@@ -67,7 +67,11 @@ def create_app(load: Callable[[], dict] = load_models) -> FastAPI:
         },
     )
     async def embed(body: EmbedRequest, request: Request) -> EmbedResponse:
-        """Embed texts. `input_type` selects the prefix the model was trained with."""
+        """Embed texts with the given model. The service adds the prefix the model expects for
+        `input_type`, so texts must not include it.
+
+        Return one vector per text, in input order.
+        """
         log = request.state.log_fields
         log.update(
             model=body.model,

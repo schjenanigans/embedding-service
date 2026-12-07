@@ -32,7 +32,7 @@
     "/v1/embed": {
       "post": {
         "summary": "Embed",
-        "description": "Embed texts. `input_type` selects the prefix the model was trained with.",
+        "description": "Embed texts with the given model. The service adds the prefix the model expects for\n`input_type`, so texts must not include it.\n\nReturn one vector per text, in input order.",
         "operationId": "embed_v1_embed_post",
         "requestBody": {
           "content": {
